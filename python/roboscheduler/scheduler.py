@@ -755,31 +755,17 @@ class Observer(SchedulerBase):
         if alt < 0:
             rise = True
             if az < 180:
-                # print(f"{float(alt):.1f}, {float(az):.1f} it's gonna rise soon, be safe, don't get the set too")
                 guess = 0.4
             else:
-                # print(f"{float(alt):.1f}, {float(az):.1f} it set recently")
                 guess = 0.7
 
         elif az > 180:
-            # print(f"{float(alt):.1f}, {float(az):.1f} it's on the setting side")
             guess = 0.4
         else:
-            # print(f"{float(alt):.1f}, {float(az):.1f} it's on the rising side, be up awhile")
             guess = 0.7
 
         event = optimize.brenth(self._moon_rise_set,
                                 mjd, mjd+guess)
-
-        # try:
-        #     event = optimize.brenth(self._moon_rise_set,
-        #                         mjd, mjd+guess)
-        # except:
-        #     guesses = np.arange(0, 1, 0.05)
-        #     for g in guesses:
-        #         alt, az = self.moon_altaz(mjd=mjd+g)
-        #         print(g, alt)
-        #     raise Exception()
 
         if rise:
             next_brightness = np.float64(self.moon_illumination(mjd=event))
@@ -823,20 +809,10 @@ class Observer(SchedulerBase):
 
         zee_m = 90 - malt
 
-        # print(moon_pos)
-
         if malt < -5:
             return np.zeros(len(targ_ra))
 
         deltaV = KS91_deltaV(alpha, moon_targ_dist, zee, zee_m)
-
-        # if len(moon_targ_dist) > 1:
-        #     for m, d in zip(moon_targ_dist, deltaV):
-        #         print(mjd, f"{float(lunar_phase):.2f} {float(alpha):3.1f} {float(m):.1f} {d}")
-        #     for tt, z in zip(talt, zee):
-        #         print(f"{float(tt):.1f} *{float(z):.1f}* {float(malt):.1f} *{float(zee_m):.1f}*")
-        # else:
-        #     print(mjd, f"{float(lunar_phase):.2f} {float(alpha):3.1f} {float(moon_targ_dist):.1f} {deltaV}")
 
         return deltaV
 
@@ -1111,7 +1087,7 @@ class Scheduler(Master):
             fields_file = filebase + "/"
             fields_file +=  "fields-"
             cadence_file += "cadences-"
-            fields_file += designbase + "-"\
+            fields_file += designbase + "-sim-"\
                            + self.observatory + ".fits"
             cadence_file += designbase + ".fits"
 

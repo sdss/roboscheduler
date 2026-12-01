@@ -677,7 +677,7 @@ class CadenceList(object, metaclass=CadenceListSingleton):
             'NEXP'
         """
         self.cadences_fits = fitsio.read(filename)
-        self.fromarray(self.cadences_fits, priorities=priorities)
+        self.fromarray(self.cadences_fits, priorities=priorities, trim_version=True)
         if(unpickle):
             fp = open(filename + '.pkl', 'rb')
             cc = pickle.load(fp)

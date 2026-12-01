@@ -186,6 +186,7 @@ class Fields(object, metaclass=FieldsSingleton):
             self.fields_fits["nfilled"] = fits_dat["ndesigns"]
         self.fields_fits["cadence"] = fits_dat["cadence"]
         self.fields_fits["program"] = fits_dat["program"]
+        self.fields_fits["flag"] = fits_dat["flag"]
         if len_exposures > 1:
             self.fields_fits["original_exposures_done"] = fits_dat["original_exposures_done"]
 
@@ -194,10 +195,15 @@ class Fields(object, metaclass=FieldsSingleton):
         else:
             self.fields_fits["base_priority"] = np.ones(len(fits_dat["field_id"]))
 
-        for i, f in enumerate(self.fields_fits):
-            if f["field_id"] in priority_fields:
-                if str(f["cadence"].decode()) == str(priority_fields[f["field_id"]]["cadence"]):
-                    self.fields_fits["base_priority"][i] += priority_fields[f["field_id"]]["priority"]
+        # for i, f in enumerate(self.fields_fits):
+        #     if f["field_id"] in priority_fields:
+        #         if str(f["cadence"].decode()) == str(priority_fields[f["field_id"]]["cadence"]):
+        #             self.fields_fits["base_priority"][i] += priority_fields[f["field_id"]]["priority"]
+
+        for fid, props in priority_fields.items():
+            w = np.where(self.fields_fits["field_id"] == fid)
+            if "priority" in props:
+                self.fields_fits["base_priority"][w] = props["priority"]
 
         self.fromarray(self.fields_fits)
         self.createDummyDesigns()
@@ -274,9 +280,9 @@ class Fields(object, metaclass=FieldsSingleton):
                                                         tolerance=tol,
                                                         nexp=cadence.nexp[0])
         self.epoch_idx[fieldidx] = int(obs_epochs)
-        if self.program[fieldidx].decode() == "hge":
-            print(tol, cadence.nexp[0], self.hist[pk])
-            print(f"field {self.field_id[fieldidx]}: {obs_epochs} epochs, {cadence.nepochs} needed, {len(self.hist[pk])} observations")
+        # if self.program[fieldidx].decode() == "hge":
+            # print(tol, cadence.nexp[0], self.hist[pk])
+            # print(f"field {self.field_id[fieldidx]}: {obs_epochs} epochs, {cadence.nepochs} needed, {len(self.hist[pk])} observations")
         if obs_epochs >= cadence.nepochs:
             self.notDone[fieldidx] = False
 
