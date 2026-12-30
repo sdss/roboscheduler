@@ -73,7 +73,7 @@ class Observations(object):
         self.field_pk = np.zeros(0, dtype=np.int32)
         self.racen = np.zeros(0, dtype=np.float64)
         self.deccen = np.zeros(0, dtype=np.float64)
-        self.cadence = np.zeros(0, dtype=np.dtype('a40'))
+        self.cadence = np.zeros(0, dtype=np.str_)
         self.nfilled = np.zeros(0, dtype=np.int32)
         self.mjd = np.zeros(0, dtype=np.float64)
         self.duration = np.zeros(0, dtype=np.float64)

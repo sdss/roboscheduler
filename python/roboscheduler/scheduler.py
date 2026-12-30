@@ -87,7 +87,7 @@ class IdleLogger(object):
         self.model = [('mjd', np.float32),
                       ('field_pk', np.int32),
                       ('field_id', np.int32),
-                      ('cadence', np.dtype('a40')),
+                      ('cadence', np.str_, 40),
                       ('ra', np.float64),
                       ('dec', np.float64),
                       ('airmass', np.float32),
@@ -100,7 +100,7 @@ class IdleLogger(object):
             deltaV=None, moon_dist=None, deltaT=None, ra=None, dec=None,
             skybrightness=None, cadence=None):
         # print("logging idle at ", mjd, field_pk, field_id)
-        self.mjd.append(int(mjd))
+        self.mjd.append(int(np.asarray(mjd).item()))
         self.field_pk.append(field_pk)
         self.field_id.append(field_id)
         self.ra.append(ra)
@@ -108,8 +108,8 @@ class IdleLogger(object):
         self.airmass.append(airmass)
         self.deltaV.append(deltaV)
         self.moon_dist.append(moon_dist)
-        self.deltaT.append(float(deltaT))
-        self.skybrightness.append(float(skybrightness))
+        self.deltaT.append(float(np.asarray(deltaT).item()))
+        self.skybrightness.append(float(np.asarray(skybrightness).item()))
         self.cadence.append(cadence)
 
     def write(self, name=None):
@@ -169,13 +169,13 @@ class priorityLogger(object):
                       ('field_id', np.int32),
                       ('ra', np.float64),
                       ('dec', np.float64),
-                      ('cadence', np.dtype('a40')),
+                      ('cadence', np.str_, 40),
                       ('cadencePriority', np.float32),
                       ('priority', np.float32)]
 
     def add(self, mjd=None, field_pk=None, field_id=None, cadence=None,
             cadencePriority=None, priority=None, ra=None, dec=None):
-        self.mjd.append(float(mjd))
+        self.mjd.append(float(np.asarray(mjd).item())) 
         self.field_pk.append(field_pk)
         self.field_id.append(field_id)
         self.ra.append(ra)
@@ -466,7 +466,7 @@ class Observer(SchedulerBase):
         distance : np.float64
             angular distance to the moon (deg)
 
-        far_enough: np.bool
+        far_enough: np.bool_
             array of distance checks for input targets,
             returned if threshold is passed
         """
@@ -582,7 +582,7 @@ class Observer(SchedulerBase):
         if(moon_alt < 0):
             return(0.)
         else:
-            return(self.moon_illumination(mjd=mjd))
+            return(self.moon_illumination(mjd=mjd)[0])
 
     def skybrightness(self, mjd=None):
         """Return a sky brightness related number"
@@ -618,7 +618,7 @@ class Observer(SchedulerBase):
     def _twilight_function(self, mjd=None, twilight=-8.):
         """Utility function for root-finding to get twilight times"""
         (alt, az) = self.sun_altaz(mjd=mjd)
-        return (alt - twilight)
+        return (alt[0] - twilight)
 
     def bright_twilight_angle(self, mjd=None):
         """Return twilight angle for bright time
@@ -659,8 +659,8 @@ class Observer(SchedulerBase):
                     self.longitude / 15. / 24. - 0.5)
         midnight_ish = noon_ish + 0.5
         twi = optimize.brenth(self._twilight_function,
-                              noon_ish, midnight_ish,
-                              args=twilight)
+                              float(noon_ish[0]), float(midnight_ish[0]),
+                              args=float(twilight))
         return(np.float64(twi))
 
     def morning_twilight(self, mjd=None, twilight=None):
@@ -686,8 +686,8 @@ class Observer(SchedulerBase):
                         self.longitude / 15. / 24.)
         nextnoon_ish = midnight_ish + 0.5
         twi = optimize.brenth(self._twilight_function,
-                              midnight_ish, nextnoon_ish,
-                              args=twilight)
+                              float(midnight_ish[0]), float(nextnoon_ish[0]),
+                              args=float(twilight))
         return(np.float64(twi))
 
     def night_length(self, mjd=None, twilight=None):
@@ -726,7 +726,7 @@ class Observer(SchedulerBase):
     def _moon_rise_set(self, mjd=None):
         """Utility function for root-finding to get moon rise/set times"""
         (alt, az) = self.moon_altaz(mjd=mjd)
-        return alt
+        return alt[0]
 
     def moon_rise_set(self, mjd=None):
         """Return MJD (days) of next moon traverse of the horizon
@@ -831,23 +831,23 @@ class Observer(SchedulerBase):
             mjd of next change
         """
 
-        e_twi = self.evening_twilight(int(np.round(mjd)), twilight=self.dark_twilight)
+        e_twi = self.evening_twilight(int(np.asarray(np.round(mjd)).item()), twilight=self.dark_twilight)
 
         if mjd < e_twi:
             brightness = self.skybrightness(mjd + 1 / 24)
             if brightness < 0.35:
                 return e_twi, np.float64(brightness)
 
-        change, next_brightness = self.moon_rise_set(mjd)
+        change, next_brightness = self.moon_rise_set(np.asarray(mjd).item())
 
-        twi = self.morning_twilight(int(np.round(mjd)), twilight=self.dark_twilight)
+        twi = self.morning_twilight(int(np.asarray(np.round(mjd)).item()), twilight=self.dark_twilight)
 
         if twi < change:
             change = np.float64(twi)
             next_brightness = np.float64(1)
 
         if twi < mjd:
-            twi = self.morning_twilight(int(np.round(mjd)), twilight=self.bright_twilight)
+            twi = self.morning_twilight(int(np.asarray(np.round(mjd)).item()), twilight=self.bright_twilight)
             change = np.float64(twi)
             next_brightness = np.float64(1)
 
@@ -1177,7 +1177,7 @@ class Scheduler(Master):
 
         next_change, next_brightness = self.next_change(mjd)
 
-        nexp_change = int((next_change - mjd) / self.nom_exp_time)
+        nexp_change = int(np.asarray(next_change - mjd).item() / self.nom_exp_time)
 
         if next_brightness <= 0.35:
             if skybrightness <= 0.35:
@@ -1279,7 +1279,7 @@ class Scheduler(Master):
                 (alt, az) = self.radec2altaz(mjd=endmjd,
                                              ra=self.fields.racen[indx],
                                              dec=self.fields.deccen[indx])
-                endam = self.alt2airmass(alt)
+                endam = self.alt2airmass(alt)[0]
                 if endam > airmass[indx]:
                     airmass[indx] = endam
 
@@ -1593,7 +1593,7 @@ class Scheduler(Master):
 
         """
         
-        fieldidx = int(np.where(self.fields.pk == field_pk)[0])
+        fieldidx = self.fields.getidx(field_pk)
 
         racen = self.fields.racen[fieldidx]
         deccen = self.fields.deccen[fieldidx]
@@ -1647,7 +1647,7 @@ class Scheduler(Master):
             # if fieldidx == 4906:
             #     print(self.fields.hist[fieldid])
             #     print("UPDATE", float(result['mjd']))
-            self.fields.completeDesign(fieldidx, float(result['mjd']), lst, iobs, dark=dark)
+            self.fields.completeDesign(fieldidx, float(result['mjd'][0]), lst, iobs, dark=dark)
         # self.fields.add_observations(result['mjd'], fieldidx, iobs, lst,
         #                              epoch_idx)
         return

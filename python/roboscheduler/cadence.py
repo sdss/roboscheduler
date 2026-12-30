@@ -5,8 +5,8 @@ import fitsio
 import roboscheduler.cCadenceCore as cCadenceCore
 
 try:
-    import sdssdb.peewee.sdss5db.targetdb as targetdb
-    from sdssdb.peewee.sdss5db import database
+    import sdssdb.peewee.sdss6db.targetdb as targetdb
+    from sdssdb.peewee.sdss6db import database
     # database.set_profile('operations')
     _database = True
 except:
@@ -306,7 +306,7 @@ class Cadence(cCadenceCore.CadenceCore):
         if verbose:
             print(epoch_idx, self.delta_min[epoch_idx])
             print(self.name, ok_skybrightness, delta_curr, dlo, priority)
-        return(ok_skybrightness & (delta_curr >= dlo), priority)
+        return(ok_skybrightness & (delta_curr >= dlo), np.asarray(priority).item())
 
 
 class CadenceList(object, metaclass=CadenceListSingleton):

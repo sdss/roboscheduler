@@ -497,7 +497,7 @@ class Fields(object, metaclass=FieldsSingleton):
 
     def getidx(self, fieldid):
         # return idx into array of fieldid
-        return int(np.where(self.pk == fieldid)[0])
+        return int(np.where(self.pk == fieldid)[0][0])
 
 
 def lstDiffSingle(a, b):
