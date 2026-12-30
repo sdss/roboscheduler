@@ -5,8 +5,8 @@ import fitsio
 import roboscheduler.cadence
 
 try:
-    import sdssdb.peewee.sdss5db.opsdb as opsdb
-    import sdssdb.peewee.sdss5db.targetdb as targetdb
+    import sdssdb.peewee.sdss6db.opsdb as opsdb
+    import sdssdb.peewee.sdss6db.targetdb as targetdb
     _database = True
 except:
     _database = False
